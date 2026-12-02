@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 const HERITAGE_ITEMS = [
@@ -104,6 +104,56 @@ export default function Home() {
   const [activeSection, setActiveSection] = useState("home");
   const [isScrolled, setIsScrolled] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const heritageScrollRef = useRef<HTMLDivElement>(null);
+  const isHeritageHovered = useRef(false);
+
+  useEffect(() => {
+    const container = heritageScrollRef.current;
+    if (!container) return;
+
+    let animationFrameId: number;
+    let currentScroll = container.scrollLeft;
+    let targetScroll = container.scrollLeft;
+    const autoSpeed = 0.7;
+
+    const wrapScroll = () => {
+      const halfWidth = container.scrollWidth / 2;
+      if (halfWidth <= 0) return;
+      if (currentScroll >= halfWidth) {
+        currentScroll -= halfWidth;
+        targetScroll -= halfWidth;
+      } else if (currentScroll < 0) {
+        currentScroll += halfWidth;
+        targetScroll += halfWidth;
+      }
+    };
+
+    const step = () => {
+      if (!isHeritageHovered.current) {
+        targetScroll += autoSpeed;
+      }
+      currentScroll += (targetScroll - currentScroll) * 0.08;
+      wrapScroll();
+      container.scrollLeft = currentScroll;
+      animationFrameId = requestAnimationFrame(step);
+    };
+
+    animationFrameId = requestAnimationFrame(step);
+
+    const handleWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        targetScroll += e.deltaY * 1.1;
+      }
+    };
+
+    container.addEventListener("wheel", handleWheel, { passive: false });
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      container.removeEventListener("wheel", handleWheel);
+    };
+  }, []);
 
   useEffect(() => {
     const slideInterval = setInterval(() => {
@@ -340,32 +390,45 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {HERITAGE_ITEMS.map((item, idx) => (
-              <article
-                key={idx}
-                className="flex gap-4 p-5 rounded border border-[#e7e5e4] bg-white hover:border-[#c5a059] hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-              >
-                <div className="w-24 h-24 flex-none rounded bg-[#f5f5f4] border border-[#e7e5e4] overflow-hidden relative">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div>
-                  <p className="text-[11px] font-semibold tracking-wide uppercase text-[#c5a059] mt-1">
-                    {item.category}
-                  </p>
-                  <h3 className="font-serif font-bold text-lg text-[#1c1917] my-1">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[#57534e]">
-                    {item.desc}
-                  </p>
-                </div>
-              </article>
-            ))}
+          <div className="relative overflow-hidden py-2">
+            <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-white to-transparent z-10" />
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-white to-transparent z-10" />
+            <div
+              ref={heritageScrollRef}
+              onMouseEnter={() => {
+                isHeritageHovered.current = true;
+              }}
+              onMouseLeave={() => {
+                isHeritageHovered.current = false;
+              }}
+              className="flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {[...HERITAGE_ITEMS, ...HERITAGE_ITEMS].map((item, idx) => (
+                <article
+                  key={idx}
+                  className="w-[320px] sm:w-[360px] shrink-0 flex gap-4 p-5 rounded border border-[#e7e5e4] bg-white hover:border-[#c5a059] hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                >
+                  <div className="w-24 h-24 flex-none rounded bg-[#f5f5f4] border border-[#e7e5e4] overflow-hidden relative">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-semibold tracking-wide uppercase text-[#c5a059] mt-1">
+                      {item.category}
+                    </p>
+                    <h3 className="font-serif font-bold text-lg text-[#1c1917] my-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs leading-relaxed text-[#57534e]">
+                      {item.desc}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
