@@ -1,5 +1,3 @@
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import Link from "next/link";
 
 const TIMELINE = [
@@ -33,7 +31,6 @@ const TIMELINE = [
 export default function SejarahPage() {
   return (
     <div className="font-sans antialiased text-[#1c1917] bg-white selection:bg-[#c5a059] selection:text-white min-h-screen flex flex-col">
-      <Navbar currentPath="/sejarah" />
 
       {/* Hero Header */}
       <section className="bg-[#1c1917] text-white pt-24 pb-16 px-6 relative overflow-hidden">
@@ -119,7 +116,6 @@ export default function SejarahPage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }

@@ -1,5 +1,3 @@
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
 import Link from "next/link";
 
 const WISATA_DETAILS = [
@@ -72,7 +70,6 @@ const WISATA_DETAILS = [
 export default function WisataPage() {
   return (
     <div className="font-sans antialiased text-[#1c1917] bg-white selection:bg-[#c5a059] selection:text-white min-h-screen flex flex-col">
-      <Navbar currentPath="/wisata" />
 
       {/* Header Banner */}
       <section className="bg-[#1c1917] text-white pt-24 pb-16 px-6 relative overflow-hidden">
@@ -159,7 +156,6 @@ export default function WisataPage() {
         </div>
       </main>
 
-      <Footer />
     </div>
   );
 }
